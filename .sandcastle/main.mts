@@ -1,4 +1,4 @@
-// Parallel Planner with Review — four-phase orchestration loop
+// Parallel Planner with Review — three-phase orchestration run
 //
 // This template drives a multi-phase workflow:
 //   Phase 1 (Plan):             An opus agent analyzes open issues, builds a
@@ -10,11 +10,9 @@
 //                               reviewer runs in the same sandbox on the same
 //                               branch (1 iteration). All issue pipelines run
 //                               concurrently via Promise.allSettled().
-//   Phase 3 (Merge):            A single agent merges all completed branches
-//                               into the current branch.
-//
-// The outer loop repeats up to MAX_ITERATIONS times so that newly unblocked
-// issues are picked up after each round of merges.
+//   Phase 3 (Publish):          A single agent pushes each completed branch and
+//                               opens a pull request for it. Nothing is merged —
+//                               a human reviews and merges.
 //
 // Usage:
 //   npx tsx .sandcastle/main.mts
@@ -39,9 +37,19 @@ const planSchema = z.object({
 // Configuration
 // ---------------------------------------------------------------------------
 
-// Maximum number of plan→execute→merge cycles before stopping.
-// Raise this if your backlog is large; lower it for a quick smoke-test run.
-const MAX_ITERATIONS = 10;
+// Number of plan→execute→publish cycles per run.
+//
+// Keep this at 1. The loop only earns a second pass when finished work lands on
+// the target branch, because that is what unblocks the next tier of issues. This
+// workflow ends at a pull request instead, so nothing lands during a run: a
+// second iteration would find the same issues still open, the same dependents
+// still blocked, and would re-run the implementer over branches that are already
+// awaiting review.
+//
+// To pick up newly unblocked work, re-run this script after the open pull
+// requests have been merged. The planner skips issues that already have an open
+// PR, so re-running is safe at any time.
+const MAX_ITERATIONS = 1;
 
 // Hooks run inside the sandbox before the agent starts each iteration.
 // npm install ensures the sandbox always has fresh dependencies.
@@ -191,27 +199,29 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   }
 
   if (completedBranches.length === 0) {
-    // All agents ran but none made commits — nothing to merge this cycle.
-    console.log("No commits produced. Nothing to merge.");
+    // All agents ran but none made commits — nothing to publish this cycle.
+    console.log("No commits produced. Nothing to publish.");
     continue;
   }
 
   // -------------------------------------------------------------------------
-  // Phase 3: Merge
+  // Phase 3: Publish
   //
-  // One agent merges all completed branches into the current branch,
-  // resolving any conflicts and running tests to confirm everything works.
+  // One agent pushes each completed branch and opens a pull request for it,
+  // one PR per issue. Nothing is merged and no issue is closed here — each PR
+  // body carries a `Closes #<id>` line, so GitHub closes the issue when a
+  // human merges the PR.
   //
   // The {{BRANCHES}} and {{ISSUES}} prompt arguments are lists that the agent
-  // uses to know which branches to merge and which issues to close.
+  // uses to know which branches to push and which issues they implement.
   // -------------------------------------------------------------------------
   await sandcastle.run({
     hooks,
     sandbox: docker(),
-    name: "merger",
+    name: "publisher",
     maxIterations: 1,
     agent: sandcastle.claudeCode("claude-opus-4-8"),
-    promptFile: "./.sandcastle/merge-prompt.md",
+    promptFile: "./.sandcastle/publish-prompt.md",
     promptArgs: {
       // A markdown list of branch names, one per line.
       BRANCHES: completedBranches.map((b) => `- ${b}`).join("\n"),
@@ -220,7 +230,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     },
   });
 
-  console.log("\nBranches merged.");
+  console.log("\nPull requests opened. Review and merge them, then re-run.");
 }
 
 console.log("\nAll done.");
