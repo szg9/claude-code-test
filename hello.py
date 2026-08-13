@@ -5,6 +5,16 @@ ha nem ad meg semmit, akkor "Hello World"-öt ír ki.
 """
 
 
+def _resolve_name(name: str | None) -> str:
+    """Return the stripped name, or ``"World"`` when it is missing or blank.
+
+    ``name`` counts as missing if it is ``None``, empty, or whitespace-only.
+    """
+    if name is None:
+        return "World"
+    return name.strip() or "World"
+
+
 def greet(name: str | None) -> str:
     """Return a greeting for the given name.
 
@@ -12,12 +22,7 @@ def greet(name: str | None) -> str:
     ``"Hello World"``; otherwise returns ``"Hello <name>"`` with the
     surrounding whitespace stripped.
     """
-    if name is None:
-        return "Hello World"
-    name = name.strip()
-    if not name:
-        return "Hello World"
-    return f"Hello {name}"
+    return f"Hello {_resolve_name(name)}"
 
 
 def farewell(name: str | None) -> str:
@@ -27,12 +32,7 @@ def farewell(name: str | None) -> str:
     ``"Goodbye World"``; otherwise returns ``"Goodbye <name>"`` with the
     surrounding whitespace stripped.
     """
-    if name is None:
-        return "Goodbye World"
-    name = name.strip()
-    if not name:
-        return "Goodbye World"
-    return f"Goodbye {name}"
+    return f"Goodbye {_resolve_name(name)}"
 
 
 def main() -> None:
