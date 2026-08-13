@@ -1,23 +1,40 @@
 import unittest
+from datetime import datetime
 
 from hello import greet
 
 
 class GreetTest(unittest.TestCase):
+    MORNING = datetime(2026, 8, 13, 9, 0)
+    EVENING = datetime(2026, 8, 13, 18, 0)
+
     def test_greets_user_by_name(self):
-        self.assertEqual(greet("Gergo"), "Hello Gergo")
+        self.assertEqual(greet("Gergo", now=self.MORNING), "Good morning, Hello Gergo")
 
     def test_strips_surrounding_whitespace_from_name(self):
-        self.assertEqual(greet("  Anna  "), "Hello Anna")
+        self.assertEqual(greet("  Anna  ", now=self.MORNING), "Good morning, Hello Anna")
 
     def test_empty_input_returns_hello_world(self):
-        self.assertEqual(greet(""), "Hello World")
+        self.assertEqual(greet("", now=self.MORNING), "Good morning, Hello World")
 
     def test_whitespace_only_input_returns_hello_world(self):
-        self.assertEqual(greet("   "), "Hello World")
+        self.assertEqual(greet("   ", now=self.MORNING), "Good morning, Hello World")
 
     def test_none_input_returns_hello_world(self):
-        self.assertEqual(greet(None), "Hello World")
+        self.assertEqual(greet(None, now=self.MORNING), "Good morning, Hello World")
+
+    def test_evening_prefix_after_noon(self):
+        self.assertEqual(greet("Gergo", now=self.EVENING), "Good evening, Hello Gergo")
+
+    def test_noon_is_evening(self):
+        noon = datetime(2026, 8, 13, 12, 0)
+        self.assertEqual(greet("Gergo", now=noon), "Good evening, Hello Gergo")
+
+    def test_uses_real_clock_when_now_not_injected(self):
+        result = greet("Gergo")
+        self.assertTrue(
+            result in ("Good morning, Hello Gergo", "Good evening, Hello Gergo")
+        )
 
 
 if __name__ == "__main__":
