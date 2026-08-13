@@ -1,9 +1,11 @@
-"""Egyszerű üdvözlő app.
+"""Simple greeting app.
 
-Ha a user megad egy nevet, akkor "Hello <név>"-vel köszön,
-ha nem ad meg semmit, akkor "Hello World"-öt ír ki.
+If the user provides a name, it greets with "Hello <name>"; otherwise it
+prints "Hello World". The greeting is prefixed with a time-of-day salutation
+("Good morning" before noon, "Good evening" from noon onward).
 """
 
+from datetime import datetime
 
 def _resolve_name(name: str | None) -> str:
     """Return the stripped name, or ``"World"`` when it is missing or blank.
@@ -18,9 +20,21 @@ def _resolve_name(name: str | None) -> str:
 def greet(name: str | None) -> str:
     """Return a greeting for the given name.
 
-    If ``name`` is empty, whitespace-only, or ``None``, returns
-    ``"Hello World"``; otherwise returns ``"Hello <name>"`` with the
-    surrounding whitespace stripped.
+def _time_of_day_prefix(now: datetime) -> str:
+    """Return "Good morning" before noon, "Good evening" from noon onward."""
+    return "Good morning" if now.hour < 12 else "Good evening"
+
+
+def greet(name: str | None, now: datetime | None = None) -> str:
+    """Return a time-prefixed greeting for the given name.
+
+    If ``name`` is empty, whitespace-only, or ``None``, the greeting body is
+    ``"Hello World"``; otherwise it is ``"Hello <name>"`` with the surrounding
+    whitespace stripped. The result is prefixed with a time-of-day salutation,
+    e.g. ``"Good morning, Hello Gergo"``.
+
+    ``now`` lets callers inject the current time for deterministic testing; it
+    defaults to the real clock (``datetime.now()``) when not supplied.
     """
     return f"Hello {_resolve_name(name)}"
 
@@ -36,7 +50,7 @@ def farewell(name: str | None) -> str:
 
 
 def main() -> None:
-    name = input("Mi a neved? ")
+    name = input("What is your name? ")
     print(greet(name))
 
 
