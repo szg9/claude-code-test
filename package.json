@@ -4,6 +4,9 @@
     "zod": "^4.4.3"
   },
   "scripts": {
-    "sandcastle": "npx tsx .sandcastle/main.mts"
+    "sandcastle": "git pull --ff-only && npx tsx .sandcastle/main.mts",
+    "sandcastle:clean": "bash .sandcastle/clean-merged.sh",
+    "test": "python3 -m unittest discover -p 'test_*.py'",
+    "typecheck": "python3 -m compileall -q ."
   }
 }

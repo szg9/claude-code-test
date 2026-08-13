@@ -198,12 +198,6 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     console.log(`  ${branch}`);
   }
 
-  if (completedBranches.length === 0) {
-    // All agents ran but none made commits — nothing to publish this cycle.
-    console.log("No commits produced. Nothing to publish.");
-    continue;
-  }
-
   // -------------------------------------------------------------------------
   // Phase 3: Publish
   //
@@ -214,6 +208,14 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   //
   // The {{BRANCHES}} and {{ISSUES}} prompt arguments are lists that the agent
   // uses to know which branches to push and which issues they implement.
+  //
+  // This phase runs even when the list is empty. A branch can end up with
+  // commits but no pull request — the publisher died halfway through an earlier
+  // run, or the network dropped — and re-running does not fix that by itself:
+  // the implementer resumes the branch, finds the work already done, and
+  // produces no new commits, so the branch never reaches this list again. The
+  // publisher therefore also sweeps for those orphans, which it can only do if
+  // it is allowed to start.
   // -------------------------------------------------------------------------
   await sandcastle.run({
     hooks,

@@ -16,6 +16,14 @@ Here are the pull requests that are already open:
 
 </open-prs-json>
 
+Here are the files each open pull request already changes:
+
+<open-pr-files>
+
+!`for pr in $(gh pr list --state open --limit 100 --json number --jq '.[].number'); do echo "PR #$pr:"; gh pr view "$pr" --json files --jq '.files[].path' | sed 's/^/  /'; done`
+
+</open-pr-files>
+
 # ALREADY IN FLIGHT
 
 An issue is **in flight** if an open pull request already covers it — its branch is
@@ -44,11 +52,21 @@ Establish the blocking edges in this order of precedence:
    written by hand carry no declared edges. For those, and only those, infer edges: does the
    issue require code or infrastructure another issue introduces, or depend on an API shape
    another issue establishes?
-3. **Always check for file-level collisions.** Among the issues left unblocked by steps 1–2,
-   check whether any two are likely to modify the same files or modules. Ticket authors
-   deliberately avoid naming file paths, so this class of conflict is never declared — it can
-   only be inferred. Where two otherwise-unblocked issues would collide, keep the
-   higher-priority one unblocked and treat the other as blocked by it.
+3. **Always check for file-level collisions.** Take the issues left unblocked by steps 1–2
+   and work out which files each one would have to modify. Ticket authors deliberately avoid
+   naming file paths, so this class of conflict is never declared — it can only be inferred.
+   Check each candidate against two things:
+
+   - **The other candidates.** Where two would modify the same file or module, keep the
+     higher-priority one unblocked and treat the other as blocked by it.
+   - **Every open pull request**, using the `<open-pr-files>` list above. A candidate that
+     would modify a file an open PR already changes is **blocked** — leave it out of the
+     plan. Its branch would be cut from a target branch that does not yet contain those
+     changes, so the two would collide on merge, or worse, silently overwrite one another.
+
+   This second check matters precisely because in-flight issues are excluded from the
+   candidate set. Without it, an issue that collides with in-flight work looks free the
+   moment its rival's pull request opens.
 
 An issue is **unblocked** if it has zero blocking dependencies on other open issues.
 
@@ -62,6 +80,17 @@ Output your plan as a JSON object wrapped in `<plan>` tags:
 {"issues": [{"id": "42", "title": "Fix auth bug", "branch": "sandcastle/issue-42"}]}
 </plan>
 
-Include only unblocked issues, and never an in-flight one. If every remaining issue is blocked, include the single highest-priority candidate (the one with the fewest or weakest dependencies). If every issue is in flight, emit an empty plan.
+Include only unblocked issues, and never an in-flight one.
+
+**Never surface a blocked issue to keep the run busy.** If every remaining issue is blocked
+or in flight, emit `<plan>{"issues": []}</plan>` and let the run exit. That is a correct,
+expected outcome here, not a deadlock: this workflow ends at a pull request rather than a
+merge, so blocked work is waiting on a human to merge something. Starting it early produces
+a branch cut from a target branch that lacks its dependency — the exact collision the rules
+above exist to prevent.
+
+The one case worth calling out: if issues block each other in a cycle, no merge will ever
+free them. Still emit an empty plan, but say so in your reasoning so a human can fix the
+declared edges.
 
 Always emit the `<plan>` tags, even when there is nothing to do. If there are no issues to work on at all, output `<plan>{"issues": []}</plan>` so the run can exit cleanly.
