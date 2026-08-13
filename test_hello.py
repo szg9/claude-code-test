@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime
 
-from hello import greet
+from hello import farewell, greet
 
 
 class GreetTest(unittest.TestCase):
@@ -35,6 +35,23 @@ class GreetTest(unittest.TestCase):
         self.assertTrue(
             result in ("Good morning, Hello Gergo", "Good evening, Hello Gergo")
         )
+
+
+class FarewellTest(unittest.TestCase):
+    def test_bids_farewell_by_name(self):
+        self.assertEqual(farewell("Gergo"), "Goodbye Gergo")
+
+    def test_strips_surrounding_whitespace_from_name(self):
+        self.assertEqual(farewell("  Anna  "), "Goodbye Anna")
+
+    def test_empty_input_returns_goodbye_world(self):
+        self.assertEqual(farewell(""), "Goodbye World")
+
+    def test_whitespace_only_input_returns_goodbye_world(self):
+        self.assertEqual(farewell("   "), "Goodbye World")
+
+    def test_none_input_returns_goodbye_world(self):
+        self.assertEqual(farewell(None), "Goodbye World")
 
 
 if __name__ == "__main__":

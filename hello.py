@@ -7,6 +7,18 @@ prints "Hello World". The greeting is prefixed with a time-of-day salutation
 
 from datetime import datetime
 
+def _resolve_name(name: str | None) -> str:
+    """Return the stripped name, or ``"World"`` when it is missing or blank.
+
+    ``name`` counts as missing if it is ``None``, empty, or whitespace-only.
+    """
+    if name is None:
+        return "World"
+    return name.strip() or "World"
+
+
+def greet(name: str | None) -> str:
+    """Return a greeting for the given name.
 
 def _time_of_day_prefix(now: datetime) -> str:
     """Return "Good morning" before noon, "Good evening" from noon onward."""
@@ -24,16 +36,17 @@ def greet(name: str | None, now: datetime | None = None) -> str:
     ``now`` lets callers inject the current time for deterministic testing; it
     defaults to the real clock (``datetime.now()``) when not supplied.
     """
-    if now is None:
-        now = datetime.now()
+    return f"Hello {_resolve_name(name)}"
 
-    if name is None:
-        body = "Hello World"
-    else:
-        name = name.strip()
-        body = f"Hello {name}" if name else "Hello World"
 
-    return f"{_time_of_day_prefix(now)}, {body}"
+def farewell(name: str | None) -> str:
+    """Return a farewell for the given name.
+
+    If ``name`` is empty, whitespace-only, or ``None``, returns
+    ``"Goodbye World"``; otherwise returns ``"Goodbye <name>"`` with the
+    surrounding whitespace stripped.
+    """
+    return f"Goodbye {_resolve_name(name)}"
 
 
 def main() -> None:
