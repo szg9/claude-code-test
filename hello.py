@@ -20,6 +20,21 @@ def greet(name: str | None) -> str:
     return f"Hello {name}"
 
 
+def farewell(name: str | None) -> str:
+    """Return a farewell for the given name.
+
+    If ``name`` is empty, whitespace-only, or ``None``, returns
+    ``"Goodbye World"``; otherwise returns ``"Goodbye <name>"`` with the
+    surrounding whitespace stripped.
+    """
+    if name is None:
+        return "Goodbye World"
+    name = name.strip()
+    if not name:
+        return "Goodbye World"
+    return f"Goodbye {name}"
+
+
 def main() -> None:
     name = input("Mi a neved? ")
     print(greet(name))
