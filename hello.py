@@ -33,12 +33,9 @@ def greet(name: str | None, now: datetime | None = None) -> str:
         now = datetime.now()
     prefix = _time_of_day_prefix(now)
 
-    if name is None:
-        return f"{prefix}, Hello World"
-    name = name.strip()
-    if not name:
-        return f"{prefix}, Hello World"
-    return f"{prefix}, Hello {name}"
+    name = (name or "").strip()
+    greeting = f"Hello {name}" if name else "Hello World"
+    return f"{prefix}, {greeting}"
 
 
 def main() -> None:
