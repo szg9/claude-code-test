@@ -1,7 +1,10 @@
+import io
 import unittest
+from contextlib import redirect_stdout
 from datetime import datetime
+from unittest.mock import patch
 
-from hello import farewell, greet
+from hello import farewell, greet, main
 
 
 class GreetTest(unittest.TestCase):
@@ -52,6 +55,20 @@ class FarewellTest(unittest.TestCase):
 
     def test_none_input_returns_goodbye_world(self):
         self.assertEqual(farewell(None), "Goodbye World")
+
+
+class MainTest(unittest.TestCase):
+    def _run_main_with_input(self, name: str) -> list[str]:
+        out = io.StringIO()
+        with patch("builtins.input", return_value=name), redirect_stdout(out):
+            main()
+        return out.getvalue().splitlines()
+
+    def test_prints_greeting_then_farewell_for_same_name(self):
+        lines = self._run_main_with_input("Anna")
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[0].endswith("Hello Anna"), lines[0])
+        self.assertEqual(lines[1], "Goodbye Anna")
 
 
 if __name__ == "__main__":
