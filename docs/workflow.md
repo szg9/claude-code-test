@@ -21,8 +21,8 @@ a kollégád.
         │
         ▼
 2. GitHub issue-k  ─────────►  3. npm run sandcastle
-   (blocking edges)               ├── Plan
-                                  ├── Implement + Review
+   Sandcastle címke               ├── Plan
+   + blocking edges               ├── Implement + Review
                                   └── Publish
                                         │
                                         ▼
@@ -80,13 +80,34 @@ konfliktus vagy csendben hibás kód lesz belőle.
 > A `/to-tickets` által készített ticketeket **ne triage-eld** — már agent-ready állapotban
 > vannak. A `/triage` a kívülről beeső bugreportokra és kérésekre való.
 
+Egy dolog viszont hátravan: a ticketek még **címkézetlenül** jönnek létre. A Sandcastle csak a
+`Sandcastle` címkéjűeket látja — lásd a [2. szakaszt](#a-sandcastle-címke). Ez az utolsó emberi
+kapu a futás előtt.
+
 ---
 
 ## 2. Az issue-k
 
 A ticketek GitHub issue-ként élnek ebben a repóban, a `gh` CLI-vel kezelve.
 
-Nincs szükség külön címkére — a planner **minden nyitott issue-t** figyelembe vesz.
+### A `Sandcastle` címke
+
+**A planner csak a `Sandcastle` címkével ellátott issue-kat veszi figyelembe.** A címke nélküli
+issue-k akkor sem indulnak el, ha egyébként szabadok és jól megírtak.
+
+Ez nem formaság. Ebbe a repóba más forrásból is érkeznek issue-k — a `/wayfinder` felderítő
+ticketjei, kézzel írt feladatok, kívülről beeső bugreportok —, és ezek egy részét kifejezetten
+**nem szabad** a Sandcastle-nek implementálnia. A címke az explicit engedély: *ezen a ticketen
+dolgozhat agent, felügyelet nélkül, egészen a draft PR-ig.*
+
+A `/to-tickets` által generált ticketekre tedd rá a címkét, amikor átnézted őket:
+
+```
+gh issue edit <id> --add-label Sandcastle
+```
+
+> Ha egy futás üres tervvel lép ki, és biztos vagy benne, hogy van szabad munka: **először a
+> címkét nézd meg.** Ez a leggyakoribb ok.
 
 Egy issue akkor van jól megírva a Sandcastle számára, ha:
 
@@ -108,11 +129,16 @@ lefuttatja a `.sandcastle/main.mts`-t. **Egy futás = egy kör**, három fáziss
 
 ### Fázis 1 — Plan
 
-Egy agent behúzza az összes nyitott issue-t, az összes nyitott PR-t, és azt is, hogy
-**melyik PR mely fájlokat módosítja**. Ebből dönt, mi indulhat most.
+Egy agent behúzza a nyitott, **`Sandcastle` címkéjű** issue-kat, az **összes** nyitott PR-t, és
+azt is, hogy **melyik PR mely fájlokat módosítja**. Ebből dönt, mi indulhat most.
+
+A PR-listát szándékosan nem szűrjük címkére: egy idegen — mondjuk `/wayfinder`-ből származó —
+PR is módosíthat olyan fájlt, amibe egy jelölt belenyúlna, és ezt az ütközést látni kell.
 
 Kizárja:
 
+- **a címke nélküli issue-kat** — ezek a plannerhez el sem jutnak, a `gh issue list --label
+  Sandcastle` szűri ki őket.
 - **az in-flight issue-kat** — amiknek már van nyitott PR-jük (a draft is ilyen). Fontos:
   a PR nyitása **nem** zárja az issue-t, tehát „nyitott issue" nem jelenti azt, hogy még
   senki nem csinálta meg.
@@ -125,8 +151,9 @@ Kizárja:
      fájlt módosítana, amit egy **nyitott PR** már módosít — blokkolt. Ezt az élt a
      `/to-tickets` sosem tudja megadni, mert szándékosan kerüli a fájlneveket.
 
-Ha minden blokkolt vagy in-flight, a terv **üres**, és a futás kilép. Ez normális, nem hiba
-— azt jelenti, hogy emberi merge-re vár a rendszer.
+Ha minden jelölt blokkolt vagy in-flight, a terv **üres**, és a futás kilép. Ez normális, nem
+hiba — azt jelenti, hogy emberi merge-re vár a rendszer. Ha viszont *nincs* jelölt, mert egy
+issue sem címkézett, az szintén üres tervet ad, csak épp egészen más okból.
 
 ### Fázis 2 — Implement + Review
 
@@ -322,6 +349,23 @@ hat. Ezzel a `--remote` kapcsolóra gyakorlatilag soha nem lesz szükséged.
 | Planner | A futás megszakad, **semmi nem történt**. Tiszta állapot, futtasd újra. |
 | Implementer / reviewer | Csak az az egy issue esik ki, a többi megkapja a draft PR-jét. A branchen már megszületett commitok megmaradnak, újrafuttatáskor onnan folytatja. Az még nem commitolt munka vész el. |
 | Publisher | Néhány branch PR nélkül marad. Ezt a következő futás **árva-branch sweepje** magától megjavítja. |
+
+### A futás azonnal kilép, üres tervvel
+
+Sorrendben ezt nézd meg:
+
+```
+gh issue list --state open --label Sandcastle          # van egyáltalán címkézett issue?
+gh issue list --state open                             # …és címkézetlen?
+gh pr list --state open                                # in-flight-ok elviszik a többit?
+```
+
+Ha az első üres, a másik kettő nem: **hiányzik a címke**. Ez a leggyakoribb eset, főleg friss
+`/to-tickets` futás után — a skill nem teszi rá magától.
+
+Ha a címkézett lista nem üres, de a terv mégis üres, akkor tényleg blokkolt minden: vagy nyitott
+PR-ek fedik le, vagy egymást blokkolják. Ez utóbbi lehet **kör** is — a planner ilyenkor kiírja
+az indoklásában, és kézzel kell feloldani a deklarált éleket.
 
 ### „cannot delete branch ... used by worktree"
 

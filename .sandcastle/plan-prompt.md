@@ -4,9 +4,13 @@ Here are the open issues in the repo:
 
 <issues-json>
 
-!`gh issue list --state open --limit 100 --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'`
+!`gh issue list --state open --label Sandcastle --limit 100 --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'`
 
 </issues-json>
+
+The list above has already been filtered to issues labelled `Sandcastle` — the only issues
+this workflow may implement. Issues raised by other agents or humans without that label are
+out of scope: never plan one, even when it looks unblocked and ready.
 
 Here are the pull requests that are already open:
 
