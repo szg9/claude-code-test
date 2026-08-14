@@ -56,6 +56,24 @@ class FarewellTest(unittest.TestCase):
     def test_none_input_returns_goodbye_world(self):
         self.assertEqual(farewell(None), "Goodbye World")
 
+    def test_custom_parting_word(self):
+        self.assertEqual(farewell("Gergo", parting="Farewell"), "Farewell Gergo")
+
+    def test_omitting_parting_keeps_goodbye(self):
+        self.assertEqual(farewell("Gergo"), "Goodbye Gergo")
+
+    def test_blank_parting_falls_back_to_goodbye(self):
+        self.assertEqual(farewell("Gergo", parting=""), "Goodbye Gergo")
+
+    def test_whitespace_only_parting_falls_back_to_goodbye(self):
+        self.assertEqual(farewell("Gergo", parting="   "), "Goodbye Gergo")
+
+    def test_custom_parting_word_is_stripped(self):
+        self.assertEqual(farewell("Gergo", parting="  Farewell  "), "Farewell Gergo")
+
+    def test_custom_parting_with_blank_name(self):
+        self.assertEqual(farewell("", parting="Farewell"), "Farewell World")
+
 
 class MainTest(unittest.TestCase):
     def _run_main_with_input(self, name: str) -> list[str]:

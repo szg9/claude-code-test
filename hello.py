@@ -38,14 +38,19 @@ def greet(name: str | None, now: datetime | None = None) -> str:
     return f"{_time_of_day_prefix(now)}, Hello {_resolve_name(name)}"
 
 
-def farewell(name: str | None) -> str:
+def farewell(name: str | None, parting: str | None = None) -> str:
     """Return a farewell for the given name.
 
-    If ``name`` is empty, whitespace-only, or ``None``, returns
-    ``"Goodbye World"``; otherwise returns ``"Goodbye <name>"`` with the
+    If ``name`` is empty, whitespace-only, or ``None``, the farewell body is
+    ``"Goodbye World"``; otherwise it is ``"Goodbye <name>"`` with the
     surrounding whitespace stripped.
+
+    ``parting`` overrides the ``"Goodbye"`` parting word; the value is
+    stripped of surrounding whitespace. A ``None``, empty, or whitespace-only
+    ``parting`` falls back to ``"Goodbye"``.
     """
-    return f"Goodbye {_resolve_name(name)}"
+    word = (parting or "").strip() or "Goodbye"
+    return f"{word} {_resolve_name(name)}"
 
 
 def main() -> None:
