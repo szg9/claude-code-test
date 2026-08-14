@@ -17,9 +17,6 @@ def _resolve_name(name: str | None) -> str:
     return name.strip() or "World"
 
 
-def greet(name: str | None) -> str:
-    """Return a greeting for the given name.
-
 def _time_of_day_prefix(now: datetime) -> str:
     """Return "Good morning" before noon, "Good evening" from noon onward."""
     return "Good morning" if now.hour < 12 else "Good evening"
@@ -36,7 +33,9 @@ def greet(name: str | None, now: datetime | None = None) -> str:
     ``now`` lets callers inject the current time for deterministic testing; it
     defaults to the real clock (``datetime.now()``) when not supplied.
     """
-    return f"Hello {_resolve_name(name)}"
+    if now is None:
+        now = datetime.now()
+    return f"{_time_of_day_prefix(now)}, Hello {_resolve_name(name)}"
 
 
 def farewell(name: str | None) -> str:
@@ -52,6 +51,7 @@ def farewell(name: str | None) -> str:
 def main() -> None:
     name = input("What is your name? ")
     print(greet(name))
+    print(farewell(name))
 
 
 if __name__ == "__main__":
