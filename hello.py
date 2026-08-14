@@ -7,6 +7,8 @@ prints "Hello World". The greeting is prefixed with a time-of-day salutation
 
 from datetime import datetime
 
+from whisper import whisper
+
 def _resolve_name(name: str | None) -> str:
     """Return the stripped name, or ``"World"`` when it is missing or blank.
 
@@ -57,6 +59,7 @@ def main() -> None:
     name = input("What is your name? ")
     print(greet(name))
     print(farewell(name))
+    print(whisper("see you soon"))
 
 
 if __name__ == "__main__":
