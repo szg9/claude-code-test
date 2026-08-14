@@ -5,6 +5,7 @@ from datetime import datetime
 from unittest.mock import patch
 
 from hello import farewell, greet, main
+from whisper import whisper
 
 
 class GreetTest(unittest.TestCase):
@@ -84,9 +85,14 @@ class MainTest(unittest.TestCase):
 
     def test_prints_greeting_then_farewell_for_same_name(self):
         lines = self._run_main_with_input("Anna")
-        self.assertEqual(len(lines), 2)
+        self.assertEqual(len(lines), 3)
         self.assertTrue(lines[0].endswith("Hello Anna"), lines[0])
         self.assertEqual(lines[1], "Goodbye Anna")
+
+    def test_prints_whispered_aside_after_farewell(self):
+        lines = self._run_main_with_input("Anna")
+        self.assertEqual(lines[2], whisper("see you soon"))
+        self.assertEqual(lines[2], "(see you soon)")
 
 
 if __name__ == "__main__":
